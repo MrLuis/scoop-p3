@@ -1,0 +1,40 @@
+# Installs p3 from this bucket with Scoop on a clean Windows and builds and
+# runs a program with it.
+name: Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Scoop
+        run: |
+          # (the runner is an administrator; Scoop refuses that by default)
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          "$env:USERPROFILE\scoop\shims" >> $env:GITHUB_PATH
+
+      - name: Install p3 from this bucket
+        run: |
+          scoop bucket add p3 $env:GITHUB_WORKSPACE
+          scoop install p3/p3
+          p3 --version
+
+      - name: Build and run a program
+        run: |
+          Set-Content hello.pas "program hello; begin writeln('Hello from Scoop') end." -Encoding ascii
+          p3 --no-project hello.pas -o hello.exe
+          if ($LASTEXITCODE) { exit 1 }
+          $out = (./hello.exe | Out-String).Trim()
+          if ($out -ne 'Hello from Scoop') { throw "got: $out" }

@@ -1,0 +1,23 @@
+# Scoop's updater: checks bucket/*.json against p3's releases (checkver) and
+# commits a new version with its hash (autoupdate).
+name: Excavator
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every day at 15:50 UTC (the Homebrew tap's bump runs at 15:40)
+    - cron: 50 15 * * *
+
+permissions:
+  contents: write
+
+jobs:
+  excavate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Excavate
+        uses: ScoopInstaller/GithubActions@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SKIP_UPDATED: '1'
