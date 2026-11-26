@@ -25,10 +25,11 @@ jobs:
           iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
           "$env:USERPROFILE\scoop\shims" >> $env:GITHUB_PATH
 
-      - name: Install p3 from this bucket
+      # (from the manifest itself: `scoop bucket add` takes only a Git URL)
+      - name: Install p3 from this commit's manifest
         run: |
-          scoop bucket add p3 $env:GITHUB_WORKSPACE
-          scoop install p3/p3
+          scoop install (Join-Path $env:GITHUB_WORKSPACE 'bucket' 'p3.json')
+          if ($LASTEXITCODE) { exit 1 }
           p3 --version
 
       - name: Build and run a program
